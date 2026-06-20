@@ -493,26 +493,124 @@ body.light-theme .export-button:hover {
     line-height: 1.5;
 }
 
-/* Theme Toggle Button */
-.theme-toggle {
+/* Theme Toggle Switch */
+.theme-toggle-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 50%;
+    padding: 6px 12px;
+    border-radius: var(--border-radius-xl);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition-fast);
+}
+
+.theme-toggle-container:hover {
+    border-color: var(--border-color-hover);
+}
+
+.theme-toggle-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    user-select: none;
+    transition: color var(--transition-fast);
+}
+
+/* Label highlighting based on state */
+.theme-toggle-label.dark-label {
+    color: var(--text-primary);
+}
+.theme-toggle-label.light-label {
+    color: var(--text-muted);
+}
+body.light-theme .theme-toggle-label.dark-label {
+    color: var(--text-muted);
+}
+body.light-theme .theme-toggle-label.light-label {
+    color: var(--accent-primary);
+}
+
+/* Switch container */
+.theme-switch {
+    position: relative;
+    display: inline-block;
     width: 44px;
-    height: 44px;
+    height: 22px;
+    cursor: pointer;
+}
+
+/* Hide default HTML checkbox */
+.theme-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+/* The slider track */
+.theme-switch-slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 22px;
+    transition: all var(--transition-normal);
+}
+
+/* Thumb sliding knob */
+.theme-switch-thumb {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 2px;
+    bottom: 2px;
+    background-color: var(--text-secondary);
+    border-radius: 50%;
+    transition: transform var(--transition-normal), background-color var(--transition-normal);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--text-secondary);
-    cursor: pointer;
-    box-shadow: var(--shadow-sm);
-    transition: all var(--transition-fast);
 }
 
-.theme-toggle:hover {
-    color: var(--text-primary);
-    border-color: var(--border-color-hover);
-    transform: scale(1.05);
+/* Adjust colors on focus */
+.theme-switch input:focus + .theme-switch-slider {
+    box-shadow: 0 0 0 2px var(--border-glow);
+}
+
+/* Checked states (Light Mode) */
+.theme-switch input:checked + .theme-switch-slider {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+}
+
+.theme-switch input:checked + .theme-switch-slider .theme-switch-thumb {
+    transform: translateX(22px);
+    background-color: #ffffff;
+    color: var(--accent-primary);
+}
+
+/* Icon visibility inside thumb */
+.switch-sun-icon {
+    display: none;
+}
+.switch-moon-icon {
+    display: block;
+    color: var(--bg-app);
+}
+
+.theme-switch input:checked + .theme-switch-slider .switch-sun-icon {
+    display: block;
+    color: var(--accent-primary);
+}
+
+.theme-switch input:checked + .theme-switch-slider .switch-moon-icon {
+    display: none;
 }
 
 /* Loading & Error States */
@@ -1369,7 +1467,7 @@ body.light-theme .drawer-meta-section {
         gap: 16px;
     }
     
-    .theme-toggle {
+    .theme-toggle-container {
         align-self: flex-end;
     }
     

@@ -16,9 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements
     const elements = {
         // App Layout / Themes
-        themeToggleBtn: document.getElementById('theme-toggle-btn'),
-        sunIcon: document.querySelector('.sun-icon'),
-        moonIcon: document.querySelector('.moon-icon'),
+        themeSwitchCheckbox: document.getElementById('theme-switch-checkbox'),
         
         // Feed States
         loadingState: document.getElementById('loading-state'),
@@ -582,8 +580,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Theme Management (Dark / Light Theme Toggle)
     // ==========================================================================
 
-    elements.themeToggleBtn.addEventListener('click', () => {
-        state.isLightMode = !state.isLightMode;
+    elements.themeSwitchCheckbox.addEventListener('change', (e) => {
+        state.isLightMode = e.target.checked;
         applyTheme();
     });
 
@@ -605,13 +603,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyTheme() {
         if (state.isLightMode) {
             document.body.classList.add('light-theme');
-            elements.sunIcon.style.display = 'none';
-            elements.moonIcon.style.display = 'block';
+            elements.themeSwitchCheckbox.checked = true;
             localStorage.setItem('theme', 'light');
         } else {
             document.body.classList.remove('light-theme');
-            elements.sunIcon.style.display = 'block';
-            elements.moonIcon.style.display = 'none';
+            elements.themeSwitchCheckbox.checked = false;
             localStorage.setItem('theme', 'dark');
         }
     }
