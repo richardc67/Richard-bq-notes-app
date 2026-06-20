@@ -60,7 +60,13 @@ document.addEventListener('DOMContentLoaded', () => {
         drawerHtmlBody: document.getElementById('drawer-html-body'),
         drawerCopyBtn: document.getElementById('drawer-copy-btn'),
         copyBtnText: document.getElementById('copy-btn-text'),
-        drawerTweetBtn: document.getElementById('drawer-tweet-btn')
+        drawerTweetBtn: document.getElementById('drawer-tweet-btn'),
+        
+        // Navigation Aids
+        mainContent: document.querySelector('.main-content'),
+        backToTopBtn: document.getElementById('back-to-top-btn'),
+        quickJumpSection: document.getElementById('quick-jump-section'),
+        quickJumpList: document.getElementById('quick-jump-list')
     };
 
     // ==========================================================================
@@ -77,6 +83,19 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.refreshFeedBtn.addEventListener('click', () => loadReleaseNotes(true));
     elements.errorRetryBtn.addEventListener('click', () => loadReleaseNotes(true));
     elements.exportCsvBtn.addEventListener('click', exportToCSV);
+
+    // Back to Top Scroll and Click Listeners
+    elements.mainContent.addEventListener('scroll', () => {
+        if (elements.mainContent.scrollTop > 300) {
+            elements.backToTopBtn.classList.add('visible');
+        } else {
+            elements.backToTopBtn.classList.remove('visible');
+        }
+    });
+
+    elements.backToTopBtn.addEventListener('click', () => {
+        elements.mainContent.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 
     async function loadReleaseNotes(forceRefresh = false) {
         setLoadingState(true);
@@ -220,6 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
             elements.feedContainer.style.display = 'none';
             elements.emptySearchTerm.textContent = state.currentSearch || state.currentCategory;
             elements.emptyState.style.display = 'flex';
+            elements.quickJumpSection.style.display = 'none';
             return;
         }
 
@@ -229,9 +249,26 @@ document.addEventListener('DOMContentLoaded', () => {
         // Group updates by date string (e.g. "June 17, 2026")
         const grouped = groupReleasesByDate(state.filteredReleases);
 
+        // Setup monthly counts for TOC
+        const monthCounts = {};
+        state.filteredReleases.forEach(release => {
+            const dateParts = release.date.split(' ');
+            if (dateParts.length >= 3) {
+                const monthYear = `${dateParts[0]} ${dateParts[2]}`;
+                monthCounts[monthYear] = (monthCounts[monthYear] || 0) + 1;
+            }
+        });
+
         for (const [dateStr, updates] of Object.entries(grouped)) {
             const dateGroupDiv = document.createElement('div');
             dateGroupDiv.className = 'timeline-date-group';
+            
+            // Extract month and year to tag the date group
+            const dateParts = dateStr.split(' ');
+            if (dateParts.length >= 3) {
+                const monthYear = `${dateParts[0]} ${dateParts[2]}`;
+                dateGroupDiv.setAttribute('data-month-group', monthYear);
+            }
 
             // Create timeline date header
             dateGroupDiv.innerHTML = `
@@ -254,6 +291,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Setup overflow gradient helper check
         checkCardsOverflow();
+
+        // Render the quick-jump TOC in sidebar
+        renderQuickJumpTOC(monthCounts);
+    }
+
+    function renderQuickJumpTOC(monthCounts) {
+        elements.quickJumpList.innerHTML = '';
+        const months = Object.keys(monthCounts);
+        
+        if (months.length > 0) {
+            elements.quickJumpSection.style.display = 'block';
+            months.forEach(monthYear => {
+                const btn = document.createElement('button');
+                btn.className = 'quick-jump-link';
+                btn.innerHTML = `
+                    <span>${monthYear}</span>
+                    <span class="month-count">${monthCounts[monthYear]}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    const target = elements.timelineEventsList.querySelector(`[data-month-group="${monthYear}"]`);
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+                elements.quickJumpList.appendChild(btn);
+            });
+        } else {
+            elements.quickJumpSection.style.display = 'none';
+        }
     }
 
     function groupReleasesByDate(releases) {
