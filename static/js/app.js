@@ -37,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
         categoryChips: document.querySelectorAll('.filter-chip'),
         refreshFeedBtn: document.getElementById('refresh-feed-btn'),
         refreshSpinner: document.getElementById('refresh-spinner'),
+        exportCsvBtn: document.getElementById('export-csv-btn'),
         
         // Stats
         statsTotalCount: document.getElementById('stats-total-count'),
@@ -77,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Event Listeners for Loading / Refreshing
     elements.refreshFeedBtn.addEventListener('click', () => loadReleaseNotes(true));
     elements.errorRetryBtn.addEventListener('click', () => loadReleaseNotes(true));
+    elements.exportCsvBtn.addEventListener('click', exportToCSV);
 
     async function loadReleaseNotes(forceRefresh = false) {
         setLoadingState(true);
@@ -526,6 +528,54 @@ document.addEventListener('DOMContentLoaded', () => {
         }).catch(err => {
             console.error('Could not copy text to clipboard: ', err);
         });
+    }
+
+    // ==========================================================================
+    // CSV Export Helper
+    // ==========================================================================
+
+    function exportToCSV() {
+        if (state.filteredReleases.length === 0) {
+            alert('There are no release notes matching the current filters to export!');
+            return;
+        }
+
+        const headers = ['Date', 'Category/Type', 'Link', 'Plain Text Description'];
+        
+        function escapeCSVField(str) {
+            if (str === null || str === undefined) return '';
+            // Escape double quotes by doubling them, then wrap the field in double quotes
+            return `"${str.toString().replace(/"/g, '""')}"`;
+        }
+
+        const rows = state.filteredReleases.map(release => [
+            release.date,
+            release.type,
+            release.link,
+            release.plain_text
+        ]);
+
+        const csvContent = [headers, ...rows]
+            .map(row => row.map(escapeCSVField).join(','))
+            .join('\r\n');
+
+        // Add UTF-8 Byte Order Mark (BOM) so Excel reads international characters correctly
+        const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csvContent], { 
+            type: 'text/csv;charset=utf-8;' 
+        });
+        
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        
+        // Use clean date format for filename
+        const today = new Date().toISOString().split('T')[0];
+        link.setAttribute('href', url);
+        link.setAttribute('download', `bigquery_release_notes_${today}.csv`);
+        link.style.visibility = 'hidden';
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     }
 
     // ==========================================================================

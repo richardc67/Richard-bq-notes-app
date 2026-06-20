@@ -404,6 +404,45 @@ body.light-theme .filter-chip:hover {
     animation: spin 1s linear infinite;
 }
 
+/* Export Button */
+.export-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    margin-top: 10px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.export-button:hover {
+    color: var(--text-primary);
+    border-color: var(--accent-primary);
+    background-color: rgba(255, 255, 255, 0.03);
+    transform: translateY(-1px);
+}
+
+body.light-theme .export-button:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+.export-button:active {
+    transform: translateY(0);
+}
+
+.export-icon {
+    flex-shrink: 0;
+}
+
 @keyframes spin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
